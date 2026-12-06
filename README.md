@@ -2,8 +2,6 @@
 
 Minimal Neovim/Vim support for the **Baal** programming language (`.baal`).
 
-**Repository:** <https://github.com/dakolli/nvim_baal>
-
 The upstream Baal author plans official VSCode, Emacs and Vim/Neovim support, and
 notes that Swift highlighting is a decent stopgap. Until then, this is a small,
 dependency-free plugin that gives Baal real syntax highlighting and filetype
@@ -12,7 +10,6 @@ detection.
 ## Related repositories
 
 - **Baal upstream (language and compiler):** <https://github.com/Toyz/baal>
-- **This plugin:** <https://github.com/dakolli/nvim_baal>
 
 The syntax tables are generated from the upstream Baal source. If you track a
 fork, point `BAAL_ROOT` at that checkout when syncing (see
