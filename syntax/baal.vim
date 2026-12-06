@@ -39,12 +39,14 @@ syn match baalNumber '\<0[bB][01_]\+\>'
 syn match baalFloat  '\<[0-9][0-9_]*\.[0-9][0-9_]*\([eE][+-]\?[0-9]\+\)\?\>'
 
 " ------------------------------------------------------- types and keywords
-syn keyword baalType bool i8 i16 i32 i64 int i128 u8 u16 u32 u64 byte u128 f32 f64 name str Error Self
+" BEGIN GENERATED keywords (tools/sync.lua; do not edit by hand)
+syn keyword baalType Error Self bool byte f32 f64 i128 i16 i32 i64 i8 int long name str u128 u16 u32 u64 u8
 syn keyword baalBoolean true false
 syn keyword baalNone none
 " `fn` is not a keyword here: it is baalFunctionDecl (a match), so nextgroup can
 " colour the declared name. A keyword would win over the match and break the chain.
-syn keyword baalKeyword import from const struct enum component entity system trait async await static let var if else while for in match guard return break continue fail try yield raw ptr
+syn keyword baalKeyword async await break component const continue else entity enum fail for from guard if import in let match ptr raw return static struct system trait try var while yield
+" END GENERATED keywords
 syn keyword baalContextual abstract as at by each is where with without
 
 " --------------------------------------------------------------- functions

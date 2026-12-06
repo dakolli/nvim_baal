@@ -9,6 +9,15 @@ notes that Swift highlighting is a decent stopgap. Until then, this is a small,
 dependency-free plugin that gives Baal real syntax highlighting and filetype
 detection.
 
+## Related repositories
+
+- **Baal upstream (language and compiler):** <https://github.com/Toyz/baal>
+- **This plugin:** <https://github.com/dakolli/nvim_baal>
+
+The syntax tables are generated from the upstream Baal source. If you track a
+fork, point `BAAL_ROOT` at that checkout when syncing (see
+[Keeping in sync](#keeping-in-sync)).
+
 ## What you get
 
 - `*.baal` (including `build.baal`) is detected as filetype `baal`.
@@ -16,7 +25,7 @@ detection.
   - line comments `//` and block comments `/* ... */`
   - strings, `f"..."` interpolated strings, byte literals `b'a'`, name literals `'Idle'`
   - decimal/hex/binary integers, float literals, `_` separators
-  - every real keyword from `baalc/Lexer/Lexer.baal`
+  - every real keyword from the upstream lexer (`baalc/Lexer/Lexer.baal` in Toyz/baal)
   - builtin types (`i8`...`u128`, `f32`/`f64`, `bool`, `str`, `name`, `Error`, `Self`)
   - attributes `@order`, `@inline`, `@cfg`, `@Test`, ...
   - functions: declarations (`fn<T> Name`) and calls
@@ -107,8 +116,11 @@ nvim_baal/
 ├── ftdetect/baal.vim   *.baal -> filetype baal
 ├── ftplugin/baal.vim   commentstring and comment leaders
 ├── syntax/baal.vim     the highlighting
+├── tools/sync.lua      regenerates the keyword/type tables
+├── Makefile            make test / sync / check
 ├── test/sample.baal    a syntax sample (not meant to compile)
-└── test/check.lua      headless assertion harness
+├── test/check.lua      headless assertion harness
+└── .github/workflows/  CI and the weekly upstream sync
 ```
 
 ## Test it
@@ -124,8 +136,40 @@ nvim --headless -u NONE \
   -c 'luafile test/check.lua'
 ```
 
+Or simply `make test` from the plugin root.
+
 Expected last line: `ALL OK`. The harness checks the filetype, the syntax name,
 one token of each kind, and that keywords do not leak into comments or strings.
+
+## Keeping in sync
+
+The keyword and builtin-type lines in `syntax/baal.vim` are generated from the
+Baal source. They live between these markers, and everything outside them is
+hand-written:
+
+```vim
+" BEGIN GENERATED keywords
+...
+" END GENERATED keywords
+```
+
+Regenerate or check them against a checkout of Baal:
+
+```sh
+git clone --depth 1 https://github.com/Toyz/baal.git ../baal
+make sync BAAL_ROOT=../baal    # rewrite the generated block
+make check BAAL_ROOT=../baal   # exit 1 if it is stale
+```
+
+The `sync-baal-syntax` GitHub Action does this weekly against
+<https://github.com/Toyz/baal> and opens a PR when the tables change. If your
+repository does not allow Actions to create pull requests, enable
+*Settings → Actions → General → Allow GitHub Actions to create and approve pull
+requests*, or run `make check` before a release.
+
+Only keywords and builtin types are generated. Comments, strings, numbers,
+operators and the `fn` matcher stay hand-written because they are structural
+rather than data tables.
 
 ## Limits
 
@@ -144,4 +188,5 @@ one token of each kind, and that keywords do not leak into comments or strings.
 If Baal gains an official Vim/Neovim runtime, this repository is a reasonable
 starting point: move `syntax/baal.vim` into the runtime's `syntax/`, and replace
 the regexes with a tree-sitter grammar once one exists. The keyword list and
-literal rules are taken from `baalc/Lexer/Lexer.baal`.
+literal rules are taken from the upstream [Baal source](https://github.com/Toyz/baal)
+(`baalc/Lexer/Lexer.baal`).
