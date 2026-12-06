@@ -11,9 +11,7 @@ detection.
 
 - **Baal upstream (language and compiler):** <https://github.com/Toyz/baal>
 
-The syntax tables are generated from the upstream Baal source. If you track a
-fork, point `BAAL_ROOT` at that checkout when syncing (see
-[Keeping in sync](#keeping-in-sync)).
+The syntax tables are generated from the upstream Baal source.
 
 ## What you get
 
@@ -137,36 +135,6 @@ Or simply `make test` from the plugin root.
 
 Expected last line: `ALL OK`. The harness checks the filetype, the syntax name,
 one token of each kind, and that keywords do not leak into comments or strings.
-
-## Keeping in sync
-
-The keyword and builtin-type lines in `syntax/baal.vim` are generated from the
-Baal source. They live between these markers, and everything outside them is
-hand-written:
-
-```vim
-" BEGIN GENERATED keywords
-...
-" END GENERATED keywords
-```
-
-Regenerate or check them against a checkout of Baal:
-
-```sh
-git clone --depth 1 https://github.com/Toyz/baal.git ../baal
-make sync BAAL_ROOT=../baal    # rewrite the generated block
-make check BAAL_ROOT=../baal   # exit 1 if it is stale
-```
-
-The `sync-baal-syntax` GitHub Action does this weekly against
-<https://github.com/Toyz/baal> and opens a PR when the tables change. If your
-repository does not allow Actions to create pull requests, enable
-*Settings → Actions → General → Allow GitHub Actions to create and approve pull
-requests*, or run `make check` before a release.
-
-Only keywords and builtin types are generated. Comments, strings, numbers,
-operators and the `fn` matcher stay hand-written because they are structural
-rather than data tables.
 
 ## Limits
 
