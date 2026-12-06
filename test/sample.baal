@@ -1,0 +1,66 @@
+// A sample of Baal syntax, for checking the highlighter. Not meant to compile.
+// CMT fn if else match return are plain words inside a comment.
+
+/* block comment
+   does not nest */
+import { Print, Text } from "std/Io";
+import C "raylib.h";
+
+const i32 Limit = 1_000_000;
+const f64 Ratio = 1.5e3;
+
+component Pos { i64 X; i64 Y; }
+component Vel { i64 X; i64 Y; }
+component Heavy {}
+
+entity Thing { Pos; Vel; }
+
+system Motion {
+    var i64 Gravity = 1;
+
+    @order(20)
+    fn Move(each var &Pos P, each Vel V) {
+        P.X += V.X +% 2;
+        P.Y = P.Y -| 1;
+    }
+
+    @order(30)
+    fn Age(each var &Life L) { L.Ticks -= 1; }
+}
+
+fn<List<str>> Names() { return ["ada"]; }
+
+fn<i64> Main(List<str> Args) {
+    var List<str> Names = ["ada", "grace"];
+    var Map<str, i64> Hits = { "index.html" = 3 };
+    let C = b'a';
+    let State = 'Idle';
+    let Flag = true;
+    let Missing = none;
+
+    Print("STR fn if else match return");
+    for (let Name at I in Names) {
+        Print(f"{I}: {Name}\n");
+    }
+
+    for (let &P with Pos without Vel where P.X > 0 by P.Y) {
+        P.Y += 1;
+    }
+
+    guard (let N = Hits["index.html"]) else { return 0; }
+
+    return match (State) {
+        'Idle' => 0,
+        _ => 1,
+    };
+}
+
+raw fn Copy(ptr<u8> Dst, ptr<u8> Src, i64 N) {
+    raw {
+        Dst[0] = Src[0];
+    }
+}
+
+async fn Wait(i64 Ms) {
+    await Sleep(Ms);
+}
